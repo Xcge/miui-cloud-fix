@@ -1,0 +1,6 @@
+id=miui_cloud_fix
+name=小米云服务 PixelOS 适配补丁
+version=v1.0 (小米14 Ultra / aurora)
+versionCode=1
+author=贾维斯
+description=为 AOSP 系 ROM（PixelOS）解锁小米账号数据访问，使云服务与相册云同步正常工作。含 services.jar 定向补丁、系统版本校验与开机失败自动回滚。依赖 MIUI-Core / MiuiAccount / MiuiGallery 模块。

@@ -1,0 +1,44 @@
+#!/sbin/sh
+#################
+# 安装入口：KernelSU / Magisk 通用
+#################
+
+umask 022
+
+OUTFD=$2
+ZIPFILE=$3
+
+ui_print() { echo "$1"; }
+
+mount /data 2>/dev/null
+
+# --- Magisk 环境 ---
+if [ -f /data/adb/magisk/util_functions.sh ]; then
+    . /data/adb/magisk/util_functions.sh
+    install_module
+    exit 0
+fi
+
+# --- KernelSU 环境 ---
+# ksud 会自行解压并执行 customize.sh，这里做个兜底
+if command -v ksud >/dev/null 2>&1; then
+    ui_print "- 检测到 KernelSU，交由 ksud 处理"
+    exit 0
+fi
+
+# --- 通用兜底：手动解压 ---
+ui_print "- 通用模式安装"
+TMPDIR=/dev/tmp_mcf
+rm -rf $TMPDIR
+mkdir -p $TMPDIR
+cd $TMPDIR || exit 1
+unzip -o "$ZIPFILE" >/dev/null 2>&1
+MODID=$(grep_prop id 2>/dev/null)
+[ -z "$MODID" ] && MODID=$(sed -n 's/^id=//p' module.prop)
+DEST=/data/adb/modules/$MODID
+rm -rf "$DEST"
+mkdir -p "$DEST"
+cp -rf $TMPDIR/. "$DEST"/
+rm -rf $TMPDIR
+ui_print "- 已安装到 $DEST，重启生效"
+exit 0
